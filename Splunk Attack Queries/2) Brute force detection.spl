@@ -1,0 +1,36 @@
+/*
+PROJECT: Advanced Threat Hunting with Splunk
+FILE: 02_brute_force_detection.spl
+CATEGORY: Authentication Threat Hunting
+MITRE ATT&CK: T1110 - Brute Force
+
+OBJECTIVE:
+Identify repeated failed Windows authentication attempts.
+
+DATA SOURCE:
+Windows Security Event ID 4625.
+
+HUNTING THRESHOLD:
+Five or more failed authentication attempts.
+This is an illustrative starting threshold, not a universal rule.
+*/
+
+index=windows EventCode=4625
+| eval source_ip=coalesce(IpAddress, Source_Network_Address, src_ip)
+| eval account=coalesce(TargetUserName, Account_Name, user)
+| eval workstation=coalesce(WorkstationName, Workstation_Name)
+| stats count AS failed_attempts
+        min(_time) AS first_attempt
+        max(_time) AS last_attempt
+        values(workstation) AS workstations
+        by host source_ip account
+| where failed_attempts >= 5
+| eval first_attempt=strftime(first_attempt, "%Y-%m-%d %H:%M:%S")
+| eval last_attempt=strftime(last_attempt, "%Y-%m-%d %H:%M:%S")
+| eval severity=case(
+    failed_attempts>=20, "High",
+    failed_attempts>=10, "Medium",
+    true(), "Low"
+)
+| table host source_ip account failed_attempts first_attempt last_attempt workstations severity
+| sort - failed_attempts
