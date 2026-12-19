@@ -1,0 +1,33 @@
+/*
+PROJECT: Advanced Threat Hunting with Splunk
+FILE: 03_process_anomalies.spl
+CATEGORY: Endpoint Process Hunting
+MITRE ATT&CK: T1059 - Command and Scripting Interpreter
+
+OBJECTIVE:
+Identify potentially suspicious process execution and parent-child
+process relationships.
+
+DATA SOURCE:
+Sysmon Event ID 1 - Process Creation.
+*/
+
+index=windows EventCode=1
+| eval process_name=coalesce(Image, NewProcessName, process_name)
+| eval parent_name=coalesce(ParentImage, ParentProcessName, parent_process_name)
+| eval command_line=coalesce(CommandLine, Process_Command_Line, cmdline)
+| eval process_lower=lower(process_name)
+| eval parent_lower=lower(parent_name)
+| eval command_lower=lower(command_line)
+| eval hunting_reason=case(
+    match(process_lower, "powershell.exe$") AND match(command_lower, " -enc(odedcommand)?"), "Encoded PowerShell execution",
+    match(process_lower, "cmd.exe$") AND match(command_lower, " /c "), "Command interpreter execution",
+    match(process_lower, "wscript.exe$|cscript.exe$"), "Windows script host execution",
+    match(process_lower, "rundll32.exe$"), "Rundll32 execution",
+    match(process_lower, "regsvr32.exe$"), "Regsvr32 execution",
+    match(parent_lower, "winword.exe$|excel.exe$|powerpnt.exe$") AND match(process_lower, "powershell.exe$|cmd.exe$|wscript.exe$"), "Office application spawning command interpreter",
+    true(), null()
+)
+| where isnotnull(hunting_reason)
+| table _time host user process_name parent_name command_line hunting_reason
+| sort - _time
