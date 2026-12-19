@@ -1,0 +1,37 @@
+/*
+PROJECT: Advanced Threat Hunting with Splunk
+FILE: 05_persistence_detection.spl
+CATEGORY: Persistence Threat Hunting
+
+MITRE ATT&CK:
+T1053.005 - Scheduled Task
+T1547.001 - Registry Run Keys / Startup Folder
+
+OBJECTIVE:
+Investigate scheduled task creation and registry modifications
+that may indicate persistence-related activity.
+
+DATA SOURCES:
+Windows Security Event ID 4698
+Sysmon Event ID 12
+Sysmon Event ID 13
+*/
+
+index=windows (EventCode=4698 OR EventCode=12 OR EventCode=13)
+| eval event_id=tostring(coalesce(EventCode, EventID))
+| eval registry_path=coalesce(TargetObject, ObjectName, RegistryPath)
+| eval task_name=coalesce(TaskName, Task_Name)
+| eval details=coalesce(Details, EventDescription, Message)
+| eval persistence_indicator=case(
+    event_id="4698", "Scheduled task creation",
+    event_id="12", "Registry object creation or deletion",
+    event_id="13", "Registry value modification",
+    true(), "Persistence-related event"
+)
+| eval relevant_registry=if(
+    match(lower(coalesce(registry_path,"")), "currentversion\\\\run|currentversion\\\\runonce"),
+    "Potential autorun registry location",
+    "Other registry location"
+)
+| table _time host event_id persistence_indicator task_name registry_path relevant_registry details
+| sort - _time
