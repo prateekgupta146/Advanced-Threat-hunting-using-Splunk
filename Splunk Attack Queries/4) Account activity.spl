@@ -1,0 +1,31 @@
+/*
+PROJECT: Advanced Threat Hunting with Splunk
+FILE: 04_account_activity.spl
+CATEGORY: Account and Privilege Monitoring
+
+MITRE ATT&CK:
+T1136 - Create Account
+T1098 - Account Manipulation
+
+OBJECTIVE:
+Investigate account creation and security group membership changes.
+
+DATA SOURCES:
+4720 - User account created
+4728 - Member added to global security group
+4732 - Member added to local security group
+*/
+
+index=windows (EventCode=4720 OR EventCode=4728 OR EventCode=4732)
+| eval event_id=tostring(coalesce(EventCode, EventID))
+| eval affected_account=coalesce(TargetUserName, MemberName, Target_Account, user)
+| eval actor=coalesce(SubjectUserName, Subject_Account, user)
+| eval group_name=coalesce(TargetUserName, Group_Name, GroupName)
+| eval activity=case(
+    event_id="4720", "User account created",
+    event_id="4728", "Member added to global security group",
+    event_id="4732", "Member added to local security group",
+    true(), "Account-related activity"
+)
+| table _time host event_id activity actor affected_account group_name
+| sort - _time
