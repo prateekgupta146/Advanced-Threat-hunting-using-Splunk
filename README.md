@@ -1,58 +1,84 @@
 # Advanced Threat Hunting Using Splunk
 
+A hands-on Blue Team and Security Operations Center (SOC) project focused on proactive threat hunting, endpoint telemetry analysis, custom SIEM detection engineering, and structured security investigations using Splunk.
+
+<p align="center">
+
+![Splunk](https://img.shields.io/badge/SIEM-Splunk-000000?style=for-the-badge&logo=splunk&logoColor=white)
+![Windows](https://img.shields.io/badge/Endpoint-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)
+![Sysmon](https://img.shields.io/badge/Telemetry-Sysmon-2C3E50?style=for-the-badge)
+![MITRE ATT%26CK](https://img.shields.io/badge/Framework-MITRE%20ATT%26CK-EA6B24?style=for-the-badge)
+![SPL](https://img.shields.io/badge/Detection-SPL-4B8BBE?style=for-the-badge)
+![Python](https://img.shields.io/badge/Automation-Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+
+</p>
+
+---
+
 ## 1. Project Overview
 
-Advanced Threat Hunting Using Splunk is a hands-on Security Operations Center (SOC) project focused on proactively identifying suspicious activities, investigating endpoint telemetry, detecting potential security threats, and developing effective detection logic.
+**Advanced Threat Hunting Using Splunk** is a practical SOC-focused project designed to demonstrate how security analysts proactively search for suspicious endpoint activities, investigate potential threats, and develop detection logic using Security Information and Event Management (SIEM) technology.
 
-The project uses Splunk as the primary SIEM platform to analyze Windows Security Event Logs and Sysmon telemetry. It applies structured threat-hunting methodologies, custom Splunk Processing Language (SPL) queries, and MITRE ATT&CK techniques to investigate suspicious behavior.
+The project uses Splunk Enterprise as its primary SIEM platform to analyze Windows Security Event Logs and Sysmon telemetry. Custom Splunk Processing Language (SPL) queries are developed to investigate suspicious process execution, authentication anomalies, PowerShell activity, persistence mechanisms, network connections, and other potentially malicious behaviors.
+
+The investigation methodology incorporates the **MITRE ATT&CK Framework** to categorize observed behaviors and connect detection scenarios with documented adversary techniques.
+
+The repository contains threat-hunting documentation, SPL detection queries, detection engineering rules, investigation case studies, and security reporting materials.
 
 ## 2. Project Objectives
 
 - Perform proactive threat hunting using SIEM-based log analysis.
-- Investigate suspicious Windows endpoint activities.
-- Develop custom SPL queries for threat detection.
-- Identify abnormal authentication and process execution patterns.
-- Investigate suspicious PowerShell and network activities.
+- Analyze Windows Security Event Logs and Sysmon endpoint telemetry.
+- Develop reusable SPL queries for identifying suspicious activities.
+- Investigate abnormal authentication and process execution patterns.
+- Identify potentially suspicious PowerShell and network activities.
+- Examine account creation, privilege changes, and persistence indicators.
 - Correlate multiple security events to identify potential attack patterns.
-- Map detection scenarios to MITRE ATT&CK.
-- Document investigation findings and remediation recommendations.
+- Map relevant detection scenarios to MITRE ATT&CK techniques.
+- Analyze false positives and document detection limitations.
+- Prepare structured investigation reports and remediation recommendations.
 
 ## 3. Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Splunk Enterprise | SIEM monitoring and log investigation |
-| Sysmon | Windows endpoint telemetry |
-| Windows Event Logs | Security event investigation |
-| SPL | Threat-hunting and detection queries |
-| MITRE ATT&CK | Adversary technique mapping |
+| Splunk Enterprise | SIEM monitoring, searching, and investigation |
+| Sysmon | Detailed Windows endpoint activity monitoring |
+| Windows Event Logs | Authentication and security event analysis |
+| Splunk Processing Language (SPL) | Threat-hunting and detection queries |
+| MITRE ATT&CK | Adversary behavior and technique mapping |
 | Python | Supporting log analysis and automation |
+| Kali Linux | Controlled security testing environment where applicable |
 
 ## 4. Threat-Hunting Scenarios
 
-The project will investigate:
+The project includes eight primary threat-hunting scenarios.
 
-1. Suspicious PowerShell Activity
-2. Brute-Force Login Attempts
-3. Suspicious Process Execution
-4. Account Creation and Privilege Changes
-5. Persistence Mechanism Detection
-6. Network Connection Anomalies
-7. Suspicious File and Process Activity
-8. Multi-Event Threat Correlation
+| No. | Hunting Scenario | Investigation Focus |
+|---|---|---|
+| 01 | Suspicious PowerShell Activity | Encoded commands, suspicious command-line arguments, and script execution |
+| 02 | Brute-Force Login Attempts | Repeated failed authentication attempts and unusual login patterns |
+| 03 | Suspicious Process Execution | Unusual process behavior, parent-child relationships, and command-line activity |
+| 04 | Account Activity | Account creation, account changes, and privilege-related events |
+| 05 | Persistence Mechanisms | Scheduled task creation and other persistence indicators |
+| 06 | Network Connection Anomalies | Unusual outbound connections and suspicious network activity |
+| 07 | File and Process Activity | Suspicious file creation and related endpoint activity |
+| 08 | Multi-Event Threat Correlation | Correlation of multiple indicators across a defined time window |
 
-## 5. Project Methodology
+Each scenario is supported by relevant SPL query templates, detection considerations, and investigation guidance.
 
-The investigation process follows these stages:
+## 5. Threat-Hunting Methodology
 
-1. Define a threat-hunting hypothesis.
-2. Identify relevant log sources.
-3. Develop SPL detection queries.
-4. Search and analyze endpoint telemetry.
-5. Investigate suspicious events.
-6. Correlate related security indicators.
-7. Map findings to MITRE ATT&CK.
-8. Document results and recommendations.
+The project follows a structured threat-hunting lifecycle:
+
+1. **Hypothesis Development** – Define suspicious behaviors and formulate a hunting hypothesis.
+2. **Log Source Identification** – Identify relevant Windows Security and Sysmon event sources.
+3. **Query Development** – Create SPL queries to search for relevant indicators.
+4. **Telemetry Analysis** – Examine collected endpoint and authentication events.
+5. **Detection and Investigation** – Review suspicious findings and investigate supporting evidence.
+6. **Event Correlation** – Connect related events using available fields and timestamps.
+7. **MITRE ATT&CK Mapping** – Map observed behaviors to relevant adversary techniques where supported by evidence.
+8. **Reporting and Recommendations** – Document findings, limitations, and suggested defensive actions.
 
 ## 6. Repository Structure
 
@@ -64,12 +90,13 @@ Advanced-Threat-Hunting-Splunk/
 │
 ├── docs/
 │   ├── PROJECT_OVERVIEW.md
-│   ├── THREAT_HUNTING_METHODOLOGY.md
 │   ├── ARCHITECTURE.md
+│   ├── THREAT_HUNTING_METHODOLOGY.md
 │   ├── LOG_SOURCES.md
 │   └── INVESTIGATION_WORKFLOW.md
 │
 ├── spl/
+│   ├── README.md
 │   ├── 01_suspicious_powershell.spl
 │   ├── 02_brute_force_detection.spl
 │   ├── 03_process_anomalies.spl
@@ -94,39 +121,104 @@ Advanced-Threat-Hunting-Splunk/
 │   └── EXECUTIVE_SUMMARY.md
 │
 └── screenshots/
-    └── README.md
+    ├── README.md
+    ├── 01_environment/
+    ├── 02_threat_hunting/
+    ├── 03_detection_results/
+    ├── 04_investigations/
+    └── 05_reports/
 ```
 
-## 7. Validation and Evidence Policy
+## 7. Detection Engineering and Investigation
 
-All investigation findings will be based on available telemetry and documented test scenarios.
+The detection engineering component includes:
+
+- Custom SPL query development.
+- Detection logic and investigation conditions.
+- Relevant Windows and Sysmon event identifiers.
+- MITRE ATT&CK technique mapping.
+- False-positive considerations.
+- Investigation steps and recommended defensive actions.
+
+The investigation component includes three documented case-study scenarios:
+
+| Case ID | Investigation |
+|---|---|
+| CASE-001 | Suspicious PowerShell Activity |
+| CASE-002 | Brute-Force Login Attempts |
+| CASE-003 | Suspicious Process Activity |
+
+These case studies provide structured investigation workflows for examining potentially suspicious endpoint behavior.
+
+## 8. Validation and Evidence Policy
+
+The project follows an evidence-based validation approach.
 
 - Actual Splunk search results will be used as technical evidence.
-- Screenshots will represent genuine observations from the lab.
-- Simulated events will be identified as simulated.
-- Illustrative diagrams will not be presented as actual detection evidence.
-- Detection limitations and potential false positives will be documented.
+- Genuine Windows and Sysmon screenshots will be used to demonstrate environment configuration and observed telemetry.
+- Controlled test events will be clearly identified as simulated.
+- Illustrative diagrams will be distinguished from actual detection evidence.
+- Detection results will only be reported after relevant queries have been executed and reviewed.
+- False positives, telemetry limitations, and field-mapping differences will be documented.
+- Detection queries may require adjustments based on the actual Splunk index, sourcetype, and available event fields.
 
-## 8. Project Status
+**Important:** The presence of a detection query in this repository does not, by itself, establish that a threat was detected or that the query has been validated against live telemetry.
 
-**Current phase:** Initial project setup and environment verification.
+## 9. Project Progress
 
-Detection implementation, investigation results, and validation evidence will be added as the project progresses.
+| Project Component | Status |
+|---|---|
+| Project documentation | Prepared |
+| Threat-hunting methodology | Prepared |
+| SPL detection query library | Prepared |
+| Detection engineering rules | Prepared |
+| MITRE ATT&CK mapping | Prepared |
+| False-positive analysis | Prepared |
+| Investigation case studies | Prepared |
+| Threat-hunting reports | Prepared |
+| Screenshot and evidence organization | In progress |
+| Actual telemetry validation | Pending verification |
 
-## 9. Expected Outcome
+*Status distinguishes prepared project documentation from detections and findings that still require validation using actual lab telemetry.*
 
-The final deliverable will demonstrate practical SOC capabilities in:
+## 10. Expected Learning Outcomes
 
-- SIEM monitoring and investigation
-- Threat hunting
-- Security log analysis
-- Detection engineering
-- Endpoint monitoring
-- Incident investigation
-- MITRE ATT&CK mapping
-- Security reporting
+This project demonstrates practical knowledge and skills in:
+
+- Security Information and Event Management (SIEM).
+- Proactive threat hunting.
+- Windows security event analysis.
+- Sysmon endpoint telemetry investigation.
+- Splunk SPL query development.
+- Detection engineering.
+- Authentication and process monitoring.
+- Threat correlation and investigation.
+- MITRE ATT&CK framework application.
+- False-positive analysis.
+- SOC investigation documentation and reporting.
+
+## 11. Security and Ethical Considerations
+
+All testing and investigation activities should be performed in an authorized lab environment.
+
+- Use controlled and isolated test environments.
+- Do not perform unauthorized activity against third-party systems.
+- Avoid exposing credentials, personal information, or sensitive log data in screenshots.
+- Clearly distinguish simulated activity from real security incidents.
+- Do not interpret an isolated suspicious event as confirmed compromise without supporting evidence.
+
+## 12. Conclusion
+
+Advanced Threat Hunting Using Splunk demonstrates a structured approach to identifying and investigating potentially malicious activities through SIEM-based telemetry analysis.
+
+By combining Splunk, Sysmon, Windows Event Logs, custom SPL queries, detection engineering, and MITRE ATT&CK mapping, the project provides a practical foundation for developing Blue Team and SOC Analyst capabilities.
+
+The repository is intended to serve as a technical portfolio demonstrating threat-hunting methodology, security log analysis, detection development, investigation workflows, and professional security reporting.
 
 ---
 
 **Project:** Advanced Threat Hunting Using Splunk  
-**Focus:** SOC Operations | Blue Team | Threat Detection Engineering
+**Domain:** Cybersecurity | Security Operations Center | Blue Team  
+**Primary Focus:** Threat Hunting | SIEM Monitoring | Detection Engineering  
+**Primary Platform:** Splunk Enterprise  
+**Framework:** MITRE ATT&CK
