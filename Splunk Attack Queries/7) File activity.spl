@@ -1,0 +1,32 @@
+/*
+PROJECT: Advanced Threat Hunting with Splunk
+FILE: 07_file_activity.spl
+CATEGORY: File Activity Hunting
+
+MITRE ATT&CK:
+T1105 - Ingress Tool Transfer
+T1036 - Masquerading
+
+OBJECTIVE:
+Investigate file creation activity in potentially sensitive
+or commonly monitored endpoint locations.
+
+DATA SOURCE:
+Sysmon Event ID 11 - FileCreate.
+
+NOTE:
+File creation by itself does not prove malicious activity.
+*/
+
+index=windows EventCode=11
+| eval file_path=coalesce(TargetFilename, TargetFileName, FileName)
+| eval process_name=coalesce(Image, ProcessName, process_name)
+| eval file_extension=lower(replace(file_path, "^.*\.", ""))
+| eval file_lower=lower(file_path)
+| eval hunting_reason=case(
+    match(file_lower, "\\\\users\\\\public\\\\|\\\\appdata\\\\local\\\\temp\\\\"), "File created in commonly monitored user-writable location",
+    file_extension="exe" OR file_extension="dll" OR file_extension="ps1" OR file_extension="bat" OR file_extension="vbs", "Executable or script file created",
+    true(), "General file creation"
+)
+| table _time host user process_name file_path file_extension hunting_reason
+| sort - _time
