@@ -1,0 +1,35 @@
+/*
+PROJECT: Advanced Threat Hunting with Splunk
+FILE: 06_network_anomalies.spl
+CATEGORY: Network Threat Hunting
+
+MITRE ATT&CK:
+T1071 - Application Layer Protocol
+T1095 - Non-Application Layer Protocol
+
+OBJECTIVE:
+Investigate repeated endpoint network connections and
+identify potentially unusual communication patterns.
+
+DATA SOURCE:
+Sysmon Event ID 3 - Network Connection.
+
+NOTE:
+Sysmon network connection logging must be enabled.
+*/
+
+index=windows EventCode=3
+| eval source_process=coalesce(Image, ProcessName, process_name)
+| eval destination_ip=coalesce(DestinationIp, DestinationIP, dest_ip)
+| eval destination_port=coalesce(DestinationPort, dest_port)
+| eval protocol=coalesce(Protocol, protocol)
+| eval destination_hostname=coalesce(DestinationHostname, DestinationHost)
+| stats count AS connection_count
+        values(destination_port) AS destination_ports
+        values(protocol) AS protocols
+        values(destination_hostname) AS destination_hostnames
+        by host source_process destination_ip
+| where connection_count >= 10
+| eval hunting_reason="Repeated endpoint network connections"
+| table host source_process destination_ip destination_ports protocols destination_hostnames connection_count hunting_reason
+| sort - connection_count
