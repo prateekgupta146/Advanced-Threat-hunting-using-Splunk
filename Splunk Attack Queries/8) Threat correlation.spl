@@ -1,0 +1,52 @@
+/*
+PROJECT: Advanced Threat Hunting with Splunk
+FILE: 08_threat_correlation.spl
+CATEGORY: Multi-Event Threat Correlation
+
+MITRE ATT&CK:
+T1110 - Brute Force
+T1059 - Command and Scripting Interpreter
+
+OBJECTIVE:
+Build a host-level timeline combining failed authentication
+and process creation events.
+
+DATA SOURCES:
+Windows Security Event ID 4625
+Sysmon Event ID 1
+
+NOTE:
+Events occurring in the same time window do not automatically
+prove that they are part of the same attack.
+*/
+
+index=windows (EventCode=4625 OR EventCode=1)
+| eval event_id=tostring(coalesce(EventCode, EventID))
+| eval process_name=coalesce(Image, NewProcessName, process_name)
+| eval account=coalesce(TargetUserName, SubjectUserName, User, user)
+| eval source_ip=coalesce(IpAddress, Source_Network_Address, src_ip)
+| eval event_category=case(
+    event_id="4625", "Failed Authentication",
+    event_id="1", "Process Creation",
+    true(), "Other"
+)
+| eval event_detail=case(
+    event_id="4625", "Failed logon for account: ".account,
+    event_id="1", "Process executed: ".process_name,
+    true(), "Other security activity"
+)
+| bin _time span=5m
+| stats count AS event_count
+        values(event_category) AS event_categories
+        values(event_detail) AS event_details
+        values(account) AS accounts
+        values(source_ip) AS source_ips
+        by _time host
+| eval correlation_indicator=if(
+    mvfind(event_categories, "Failed Authentication")>=0
+    AND mvfind(event_categories, "Process Creation")>=0,
+    "Multiple event categories observed in same time window",
+    "Single event category observed"
+)
+| table _time host event_count event_categories accounts source_ips event_details correlation_indicator
+| sort - _time
