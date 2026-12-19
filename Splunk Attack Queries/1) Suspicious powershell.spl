@@ -1,0 +1,35 @@
+/*
+PROJECT: Advanced Threat Hunting with Splunk
+FILE: 01_suspicious_powershell.spl
+CATEGORY: PowerShell Threat Hunting
+MITRE ATT&CK: T1059.001 - PowerShell
+
+OBJECTIVE:
+Identify potentially suspicious PowerShell execution patterns,
+including encoded commands, download-related behavior, and
+unusual execution parameters.
+
+DATA SOURCES:
+- Sysmon Event ID 1
+- PowerShell Operational Event ID 4104 (if enabled)
+
+NOTE:
+Adapt index and field names to the actual Splunk data model.
+*/
+
+index=windows (EventCode=1 OR EventID=1)
+| eval process=lower(coalesce(Image, NewProcessName, process_name, process))
+| eval command_line=coalesce(CommandLine, Process_Command_Line, process_command_line, cmdline)
+| eval parent_process=coalesce(ParentImage, ParentProcessName, parent_process_name)
+| where match(process, "powershell.exe$") OR match(process, "pwsh.exe$")
+| eval suspicious_indicator=case(
+    match(lower(command_line), "-enc(odedcommand)?\s"), "Encoded command argument",
+    match(lower(command_line), "frombase64string"), "Base64 decoding reference",
+    match(lower(command_line), "downloadstring|invoke-webrequest| iwr "), "Potential download activity",
+    match(lower(command_line), "iex|invoke-expression"), "Dynamic expression execution",
+    match(lower(command_line), "windowstyle hidden| -w hidden"), "Hidden window execution",
+    match(lower(command_line), "bypass|executionpolicy"), "Execution policy modification",
+    true(), "PowerShell execution"
+)
+| table _time host user process parent_process command_line suspicious_indicator
+| sort - _time
